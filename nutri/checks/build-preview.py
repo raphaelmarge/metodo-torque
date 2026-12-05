@@ -27,7 +27,7 @@ function render(){
     S.patients.map(person => '<option value="' + esc(person.id) + '"' + (S.selected === person.id ? ' selected' : '') +
       '>' + esc(person.name) + '</option>').join('') + '</select></label>';
   $('#app').innerHTML = '<main class="questionnaire-preview"><header><div class="wordmark"><span class="mark">T</span>torque<span> nutri</span></div>' +
-    '<span class="sub">Demonstração com dados fictícios</span></header><nav aria-label="Perfil da demonstração" class="actions">' +
+    '<span class="sub">Demonstração com dados fictícios</span></header><nav aria-label="Perfil da demonstração" class="preview-role-picker">' +
     buttons + '</nav>' + patients + P.views[S.page]() + '</main>';
   P.bind();
   for (const button of document.querySelectorAll('[data-preview-role]')) {
@@ -71,7 +71,7 @@ modules = []
 for name in ["food-measures.js", "food-catalog.js", "food-substitutions.js", "food-substitution-ui.js", "care-progress.js", "journal-model.js", "food-journal.js", "recipe-composition.js", "plan-recipes.js",
              "skinfolds.js", "assessment.js", "vendor/medalha-visual.js", "shopping.js", "shopping-planner.js", "day-summary.js", "prescription.js", "plan-changes.js", "patient-food-choices.js", "patient-experience.js",
              "notifications.js", "schedule.js", "finance.js", "follow-up.js", "reminders.js", "reminder-settings.js", "settings.js",
-             "consultation.js", "questionnaire-builder.js", "questionnaire-response.js", "questionnaire-templates.js",
+             "consultation.js", "questionnaire-response.js", "questionnaire-builder.js", "questionnaire-templates.js",
              "questionnaire-dashboard.js", "questionnaire-workspace.js", "platform.js", "app.js"]:
     source = (dist / name).read_text(encoding="utf-8")
     exports = re.findall(r"\bexport (?:async )?(?:function|const|class) (\w+)", source)
@@ -111,7 +111,9 @@ if args.questionnaires:
     css_preview = """
     .questionnaire-preview{width:min(100% - 40px,1060px);margin:auto;padding:24px 0 60px}
     .questionnaire-preview>header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .questionnaire-preview>nav{margin:20px 0;border-bottom:1px solid var(--line);padding-bottom:16px}
+    .questionnaire-preview .preview-role-picker{display:inline-flex;align-items:center;gap:4px;margin:16px 0 4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+    .preview-role-picker .btn{min-height:42px;padding:8px 14px;border:0}
+    .preview-role-picker .btn[aria-pressed="false"]{background:transparent;color:var(--muted)}
     .questionnaire-preview>label{max-width:360px}
     @media(max-width:600px){.questionnaire-preview{width:calc(100% - 28px);padding-top:16px}}
     """

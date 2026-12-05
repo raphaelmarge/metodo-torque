@@ -10,11 +10,10 @@ const easeFaces = [
   {emoji:'😄', label:'Muito fácil', score:4}
 ];
 const week = [
-  {...choice('nutri-week-ease','Como foi seguir o plano nesta semana?',easeFaces.map(x=>x.label)), visual:'faces', faces:easeFaces, direction:'positive'},
-  scale('nutri-week-energy','De 0 a 10, como esteve sua disposição durante o dia?'),
-  choice('nutri-week-meal','Em qual refeição você mais precisou adaptar o plano?',['Café da manhã','Almoço','Lanche','Jantar','Outra','Nenhuma']),
-  written('nutri-week-worked','O que funcionou bem na sua alimentação nesta semana?'),
-  written('nutri-week-change','Que dificuldade ou ajuste você gostaria de discutir na próxima consulta?')
+  {...scale('nutri-week-energy','Como esteve sua disposição nesta semana?'),max:5,minLabel:'Muito baixa',maxLabel:'Muito alta'},
+  {...choice('nutri-week-ease','Como foi seguir o plano nesta semana?',easeFaces.map(x=>x.label)),visual:'faces',faces:easeFaces,direction:'positive'},
+  {...choice('nutri-week-meal','Para quais refeições você gostaria de receber sugestões?',['Café da manhã','Almoço','Lanche','Jantar','Ceia']),multiple:true,required:false},
+  written('nutri-week-change','O que você gostaria de conversar com a nutricionista no próximo encontro?')
 ];
 export const NUTRI_QUESTIONNAIRE_TEMPLATES = [
   {id:'primeira-consulta', title:'Primeira consulta nutricional', intervalDays:0, questions:[
@@ -53,7 +52,7 @@ export const NUTRI_QUESTIONNAIRE_TEMPLATES = [
     written('nutri-train-times','Que atividades você fez nesta semana e em quais horários?',true),
     written('nutri-train-before','O que costuma comer e beber antes de treinar? Quanto tempo antes?'),
     written('nutri-train-after','Como costuma ser sua primeira refeição depois do treino?'),
-    scale('nutri-train-energy','De 0 a 10, como esteve sua disposição durante os treinos?'),
+    scale('nutri-train-energy','Como esteve sua disposição durante os treinos?'),
     written('nutri-train-comfort','Sentiu algum desconforto durante ou depois da atividade? Em que situação?'),
     written('nutri-train-adjust','O que gostaria de ajustar para conciliar alimentação e treino?')
   ]}

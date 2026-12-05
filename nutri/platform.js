@@ -50,12 +50,12 @@ export function createPlatform(H){
   item.created_by='patient-demo';
   return item;
  }
- s().records.push(exampleResponse(assignment,14,{'nutri-week-ease':'Difícil','nutri-week-energy':4,'nutri-week-meal':'Jantar','nutri-week-change':'Chego tarde e preciso de uma opção prática.'}),
-  exampleResponse(assignment,7,{'nutri-week-ease':'Mais ou menos','nutri-week-energy':6,'nutri-week-meal':'Almoço','nutri-week-worked':'Levar o lanche de casa ajudou.','nutri-week-change':'Quero organizar o almoço nos dias de trabalho.'}));
+ s().records.push(exampleResponse(assignment,14,{'nutri-week-ease':'Difícil','nutri-week-energy':2,'nutri-week-meal':['Jantar'],'nutri-week-change':'Chego tarde e preciso de uma opção prática.'}),
+  exampleResponse(assignment,7,{'nutri-week-ease':'Mais ou menos','nutri-week-energy':3,'nutri-week-meal':['Almoço','Lanche'],'nutri-week-change':'Quero organizar o almoço nos dias de trabalho.'}));
  const other=s().patients.find(x=>x.id!==p.id);
  if(other){
   const sent={...structuredClone(assignment),id:uid(),patient_id:other.id};
-  s().records.push(sent,exampleResponse(sent,0,{'nutri-week-ease':'Fácil','nutri-week-energy':8,'nutri-week-meal':'Nenhuma','nutri-week-worked':'Deixei as refeições da semana organizadas.'}));
+  s().records.push(sent,exampleResponse(sent,0,{'nutri-week-ease':'Fácil','nutri-week-energy':4,'nutri-week-meal':[],'nutri-week-change':'Quero conversar sobre o lanche da tarde.'}));
  }
  s().finances=[{id:uid(),clinic_id:s().clinic.id,owner_id:'demo',patient_id:p.id,kind:'income',title:'Consulta de acompanhamento',amount_cents:18000,due_on:today(),status:'pending',paid_on:null,method:'pix',note:'Demonstração',created_at:now}];
  s().posts=[{id:uid(),clinic_id:s().clinic.id,author_id:'demo',display_name:s().clinic.professional_name,body:'Bem-vindos ao espaço do consultório. Compartilhe somente o que você se sentir confortável em mostrar à comunidade.',image:'',status:'active',created_at:now}];
@@ -173,7 +173,7 @@ export function createPlatform(H){
   if(!pro()||r?.kind!=='questionnaire'||r.data.bankQuestion||r.data.archived)throw Error('Este modelo não está disponível.');
   if(!s().patients.length)throw Error('Cadastre um paciente antes de enviar.');
   const version=r.version,data=structuredClone(r.data);
-  return modal('Enviar questionário',choices()+`<p>${esc(r.title)} · ${data.questions.length} perguntas · versão ${version}</p>`+
+  modal('Enviar questionário',choices()+`<p>${esc(r.title)} · ${data.questions.length} perguntas · versão ${version}</p>`+
    '<div class="form-grid">'+field('Liberar para o paciente em','x-send-start',data.availableOn>today()?data.availableOn:today(),'date','required')+
    field('Repetir a cada quantos dias? (0 = envio único)','x-send-interval',data.intervalDays||0,'number','required min="0" max="365" step="1"')+'</div>',async()=>{
    const patientId=q('#x-patient').value,current=res(r.id);
@@ -184,6 +184,8 @@ export function createPlatform(H){
    if(!availableOn||!Number.isInteger(intervalDays)||intervalDays<0||intervalDays>365)throw Error('Confira a data e o intervalo de repetição.');
    await saveRecord('questionnaire_assignment',r.title,{...data,availableOn,intervalDays,sourceResourceId:r.id,sourceResourceVersion:version},'patient',null,patientId);
   });
+  q('#modal-form button[type=submit]').textContent='Enviar ao paciente';
+  return;
  }
  if(a==='answer-form')return openQuestionnaireResponse(x,H,{period,saveRecord,load});if(a==='read-document')return readDocument(x);
  if(a==='request-appointment')return modal('Solicitar consulta',field('Data e horário desejados','x-time','','datetime-local','required')+area('Observação','x-note'),()=>saveRecord('appointment_request','Solicitação de consulta',{startAt:new Date(q('#x-time').value).toISOString(),note:q('#x-note').value,status:'requested'},'patient'));

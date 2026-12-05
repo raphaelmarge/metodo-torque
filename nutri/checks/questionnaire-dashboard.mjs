@@ -45,7 +45,8 @@ test('A evolução usa a definição preservada, ordena valores e separa pacient
   const differentLabels = response('different-labels', [{...scale, minLabel:'Excelente',maxLabel:'Péssima'}], {energy: 2});
   const text = response('text', [{...scale, type: 'text'}], {energy:'3'});
   const blank = response('blank', [scale], {energy:null});
-  const records = [first, second, reverse, unrelated, unrelatedTitle, differentUnit, differentLabels, newWeights, text, blank, {...second, patient_id: 'b'}];
+  const shorter = response('shorter', [{...scale, max:5}], {energy:4});
+  const records = [first, second, reverse, unrelated, unrelatedTitle, differentUnit, differentLabels, shorter, newWeights, text, blank, {...second, patient_id: 'b'}];
   assert.deepEqual(questionnaireSeries(records, 'a').map(group => [group.question.id, group.samples.map(s => s.value)]),
     [['energy', [4, 0]], ['comfort', [0, 5]]]);
   assert.deepEqual(questionnaireSeries(records, 'b'), []);
@@ -73,10 +74,34 @@ test('Painel limita os dados à carteira do consultório, protege o filtro entre
   assert.match(dashboard.view(), /Bruna respondeu/);
   assert.doesNotMatch(dashboard.view(), /Questionário A|Outra clínica|Resposta arquivada/);
   state.user.id = 'two';
+  assert.doesNotMatch(dashboard.view(), /Bruna respondeu|Questionário A/);
+  dashboard.selectSection('history');
   assert.match(dashboard.view(), /Questionário A/);
   state.loadError = true;
   assert.match(dashboard.view(), /Atualize para carregar/);
   assert.doesNotMatch(dashboard.view(), /Bruna respondeu/);
   state.role = 'patient';
   assert.equal(dashboard.view(), '');
+});
+
+test('Abas alternam a tarefa ativa e escalas com máximos diferentes têm históricos separados', () => {
+  const scaled = (value, max, day) => response('id-' + day, [{...scale, max}], {energy:value}, {created_at:'2026-12-0' + day + 'T12:00:00Z'});
+  const records = [scaled(0,5,1), scaled(5,5,2), scaled(19,20,3), scaled(20,20,4)];
+  assert.deepEqual(questionnaireSeries(records, 'a').map(group => group.samples.map(item=>item.value)), [[20,19],[5,0]]);
+  const state = {role:'nutri', clinic:{id:'c'}, patients:[{id:'a',name:'Ana'}], records};
+  const join = (...parts) => parts.join(' ');
+  const dashboard = createQuestionnaireDashboard({state:()=>state, esc:String, heading:join},
+    {btn:join, card:join, row:join, empty:String, resources:()=>[], templateView:()=>'Modelos sugeridos',
+      bankView:()=>'Pergunta guardada no banco'});
+  assert.match(dashboard.view(), /Modelos sugeridos/);
+  assert.doesNotMatch(dashboard.view(), /Pergunta guardada no banco|4 de 5|Aguardando resposta/);
+  dashboard.selectSection('bank');
+  assert.match(dashboard.view(), /Pergunta guardada no banco/);
+  assert.doesNotMatch(dashboard.view(), /Modelos sugeridos|Aguardando resposta/);
+  dashboard.selectSection('sent');
+  assert.match(dashboard.view(), /Aguardando resposta/);
+  assert.doesNotMatch(dashboard.view(), /Pergunta guardada no banco/);
+  dashboard.selectPatient('a');
+  assert.match(dashboard.view(), /20\/20/);
+  assert.match(dashboard.view(), /5\/5/);
 });

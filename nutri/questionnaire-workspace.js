@@ -32,16 +32,19 @@ export function createQuestionnaireWorkspace(H,P) {
       }
     });
   }
+  function templateView() {
+    const suggestions=NUTRI_QUESTIONNAIRE_TEMPLATES.map(t=>P.row(t.title,t.questions.length+' perguntas',P.btn('Usar modelo','questionnaire-preset',t.id,'small'))).join('');
+    return P.card('Começar com um modelo',suggestions);
+  }
   function bankView() {
-    const templates=NUTRI_QUESTIONNAIRE_TEMPLATES.map(t=>P.row(t.title,t.questions.length+' perguntas',P.btn('Usar modelo','questionnaire-preset',t.id,'small'))).join('');
     const items=bank().map(r=>{
       const q=r.data.questions[0];
       return P.row(q.name||q.title,[q.code,q.name?q.title:''].filter(Boolean).join(' · '),
         P.btn('Editar','questionnaire-bank-edit',r.id,'small')+P.btn('Arquivar','questionnaire-archive',r.id,'small ghost'));
     }).join('');
-    return P.card('Modelos sugeridos',templates)+P.card('Banco de perguntas',items||P.empty('Salve uma pergunta para reutilizá-la em outros questionários.'),P.btn('+ Criar pergunta','questionnaire-bank-new','','small'));
+    return P.card('Banco de perguntas',items||P.empty('Salve uma pergunta para reutilizá-la em outros questionários.'),P.btn('+ Criar pergunta','questionnaire-bank-new','','small'));
   }
-  const dashboard=createQuestionnaireDashboard(H,{...P,resources:models,bankView});
+  const dashboard=createQuestionnaireDashboard(H,{...P,resources:models,bankView,templateView});
   function share(assignment) {
     if(!assignment||assignment.kind!=='questionnaire_assignment')throw Error('Selecione um envio do consultório.');
     if(state().demo)return modal('Acesso do paciente','<p>No consultório, este botão gera o link deste envio para o paciente abrir com a própria conta.</p>');
