@@ -346,7 +346,12 @@ function bindSpecial(){
 function printPlan(pl){const w=window.open('','_blank');if(!w){toast('Permita a abertura da janela para imprimir.');return;}const text=`<!doctype html><html lang="pt-BR"><head><title>${esc(pl.titulo)}</title><style>body{font:16px system-ui;max-width:800px;margin:40px auto;color:#17212f;padding:20px}h1{font-size:28px}h2{font-size:19px;border-bottom:1px solid #ccc;padding-bottom:10px}p{line-height:1.6}li{padding:5px 0}.notes{white-space:pre-wrap}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #ccc;padding:7px;text-align:left}.plan-week-summary{break-inside:avoid}thead{display:table-header-group}</style></head><body><h1>${esc(S.clinic.name)}</h1><p>${esc(pl.responsavel)} · ${esc(pl.crn)}</p><h2>${esc(pl.titulo)} — ${esc(patient().name)}</h2>${planWeekTable(pl,validPlanDate(S.planSummaryDay)?S.planSummaryDay:validPlanDate(S.prescriptionDay)?S.prescriptionDay:today())}${pl.refeicoes.map(r=>`<h2>${esc(r.hora)} · ${esc(r.titulo)}</h2><p>${esc(mealDaysLabel(r.dias))}</p><ul>${r.itens.map(i=>`<li>${esc(i.nome)} — ${esc(portionLabel(i))}${i.substituicoes?.length?' (alternativas: '+i.substituicoes.map(x=>esc(x.nome)+' — '+esc(portionLabel(x))).join(' ou ')+')':''}</li>`).join('')}</ul>`).join('')}<h2>Orientações</h2><p class="notes">${esc(pl.orientacoes)}</p><p>Água: ${pl.aguaMl} ml/dia</p></body></html>`;w.document.write(text);w.document.close();w.onload=()=>w.print();}
 async function start(){
  seedDemo();if(localStorage.getItem('torque-nutri-theme')==='light')document.body.classList.add('theme-light');
- if(demoRole){S.role=demoRole;S.page=demoRole==='patient'?'today':'overview';render();registerTools();return;}
+ if(demoRole){
+  S.role=demoRole;
+  const showForms=location.hash==='#questionarios';
+  S.page=demoRole==='patient'?(showForms?'forms':'today'):(showForms?'questionnaires':'overview');
+  render();registerTools();return;
+ }
  if(pendingInvite){S.page='auth';authRole='patient';}if(recoveryRequested||authMode==='password'||authParams.has('entrar')||authNotice)S.page='auth';
  if(db){watchAuth();
  const r=await db.auth.getSession();if(r.data.session){S.user=r.data.session.user;S.demo=false;try{
