@@ -55,12 +55,13 @@ for(const [name,exports] of [
   ['patient-experience.js',['createPatientExperience']],
   ['schedule.js',['createSchedule']],
   ['notifications.js',['createPatientNotifications']],
-  ['follow-up.js',['createFollowUp','questionnairePeriod','reviewQueue']],
+  ['follow-up.js',['createFollowUp','questionnairePeriod','reviewQueue','followDay']],
   ['finance.js',['createFinance']],
   ['consultation.js',['createConsultation']],
   ['reminders.js',['REMINDER_DEFAULTS','reminderPreferences','reminderSupport','createReminderController','registerReminderWorker']],
   ['reminder-settings.js',['createReminderSettings']],
   ['settings.js',['createSettings']],
+  ...['questionnaire-builder.js','questionnaire-response.js','questionnaire-templates.js','questionnaire-dashboard.js','questionnaire-workspace.js'].map(name=>[name,[...fs.readFileSync(path.join(root,name),'utf8').matchAll(/\bexport (?:async )?(?:function|const) (\w+)/g)].map(m=>m[1])]),
   ['platform.js',['createPlatform']]
 ])loadModule(name,exports);
 const appSource=fs.readFileSync(path.join(root,'app.js'),'utf8').replace(/^import .+?;\s*$/mg,'').replace(/^start\(\)\.catch\([^\n]*\);\r?$/m,'');

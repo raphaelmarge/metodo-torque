@@ -32,3 +32,30 @@
 .demo-professional-profile>div{min-width:0;overflow-wrap:anywhere}
 .demo-professional-profile b{display:block;font-size:18px}
 .demo-professional-profile>div>span{display:block;margin-top:5px;font-size:13px;line-height:1.5;color:var(--muted)}
+
+/* Questionnaires share the clinic's brand, theme and form controls. */
+#questionnaire-models .card + .card,
+#questionnaire-history .card + .card { margin-top: 16px; }
+#questionnaire-search { align-items: end; margin: 16px 0; }
+#questionnaire-search button { justify-self: start; }
+#question-builder [data-question] { margin-block: 14px; }
+#question-builder [data-face] { padding: 10px; }
+#questionnaire-preview .actions { flex-wrap: wrap; }
+.question-answer-group { min-inline-size: 0; margin: 14px 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.question-answer-group legend { max-width: 100%; overflow-wrap: anywhere; color: var(--text); font-weight: 600; padding-inline: 4px; }
+.question-answer-options { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.question-answer-options .question-answer-option {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; min-width: 44px; max-width: 100%; margin: 0; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 10px; color: var(--text); font-weight: 500; cursor: pointer;
+}
+.question-answer-option input[type=radio] { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; opacity: 0; }
+.question-answer-option:has(input:checked) { border-color: var(--brand); background: var(--brand); color: var(--on-brand, #101318); }
+.question-answer-option:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.question-answer-emoji { font-size: 1.25rem; }
+.question-answer-value { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  #questionnaire-models .patient-row, #questionnaire-week .patient-row, #questionnaire-sent .patient-row, #questionnaire-history .patient-row { align-items: flex-start; flex-wrap: wrap; }
+  #questionnaire-models .patient-row .actions, #questionnaire-sent .patient-row .actions { flex-wrap: wrap; }
+  #questionnaire-models .patient-row .grow, #questionnaire-sent .patient-row .grow { flex-basis: 100%; }
+}
